@@ -64,6 +64,10 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 		if _touches.is_empty():
 			_gesture_blocked = false
 			_pinch_prev_dist = 0.0
+		elif _touches.size() >= 2:
+			# a lift can end a pinch while fingers remain down (e.g. a third
+			# finger leaves): re-anchor so the next drag frame can't snap
+			_pinch_prev_dist = _touch_distance()
 
 func _on_drag(event: InputEventScreenDrag) -> void:
 	if _gesture_blocked or not _touches.has(event.index):
