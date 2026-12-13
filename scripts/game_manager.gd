@@ -31,6 +31,5 @@ func _on_passenger_dropped_off(fare: int, satisfaction: int) -> void:
 		game_over.emit()
 		
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			SignalBus.selected.emit(null)
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		SignalBus.selected.emit(null)

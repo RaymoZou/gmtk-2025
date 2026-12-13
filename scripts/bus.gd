@@ -12,6 +12,7 @@ var loading_time: float = 2 # how long it takes to load a single passenger
 var passengers: Array[Passenger]
 var speed: int = 20
 var capacity: int = 3
+var _pressed_here := false
 
 @onready var capacity_label : Label3D = %CapacityLabel
 @onready var audio_stream_player: AudioStreamPlayer = %AudioStreamPlayer
@@ -41,6 +42,7 @@ func _ready() -> void:
 
 func _on_mouse_exited():
 	capacity_label.visible = false
+	_pressed_here = false   # press abandoned by dragging off: won't select on release
 
 func _on_mouse_entered():
 	capacity_label.text = "%d/%d" % [passengers.size(), capacity]
@@ -51,8 +53,11 @@ func _on_selected(object: Node):
 		mesh.material_overlay = null
 	
 func _on_input_event(_camera: Node, event: InputEvent, _event_position: Vector3, _normal: Vector3, _shape_idx: int):
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_pressed_here = true
+		elif _pressed_here:
+			_pressed_here = false
 			mesh.material_overlay = highlight_mat
 			SignalBus.selected.emit(self)
 
