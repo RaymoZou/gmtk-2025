@@ -26,6 +26,11 @@ GameManager="*res://scripts/game_manager.gd"
 SignalBus="*res://scripts/signal_bus.gd"
 AudioManager="*res://scenes/audio_manager.tscn"
 
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [input]
 
 ui_left={
