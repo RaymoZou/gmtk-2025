@@ -21,4 +21,4 @@ sed -i 's|^AudioManager=.*|&\nInputCheck="*res://tests/input_check.gd"|' "$dst/p
 # Import resources in the copy (resolves UIDs, imports icon.svg, etc.).
 timeout 120 godot --headless --path "$dst" --import > /dev/null 2>&1
 
-timeout 120 godot --headless --path "$dst"
+timeout 120 godot --headless --path "$dst" res://scenes/main.tscn
