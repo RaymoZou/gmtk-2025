@@ -15,8 +15,9 @@ func _ready() -> void:
 # 2) add bus scene as child of PathFollow3D
 # the offset is how many units along the path the bus should spawn
 func spawn_bus(offset: float) -> void:
-	var path = bus_path_scene.instantiate()
+	var path = bus_path_scene.instantiate() as BusPath
 	add_child(path)
 	path.progress = offset
-	var bus_instance = bus_scene.instantiate()
+	var bus_instance = bus_scene.instantiate() as Bus
 	path.add_child(bus_instance)
+	path.bus = bus_instance
