@@ -72,13 +72,13 @@ func _on_area_entered(bus: Area3D) -> void:
 	var available_space : int = bus.capacity - bus.passengers.size()
 	var passengers_to_load : int = min(available_space, passengers.size())
 	var speed_buffer = bus.speed
-	bus.speed = 0
+	bus.is_loading = true
 	for i in passengers_to_load:
 		var p : Passenger = passengers.pop_front()
 		p.board_bus()
 		remove_child(p)
 		await bus.load_passenger(p)
-	bus.speed = speed_buffer
+	bus.is_loading = false
 
 # spawns a passenger at station with random target station that is NOT itself
 # NOTE: there has to be at least 2 other stations in the main scene otherwise all_other_stations will be empty

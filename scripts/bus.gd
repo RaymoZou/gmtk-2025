@@ -13,6 +13,7 @@ var passengers: Array[Passenger]
 var speed: int = 20
 var capacity: int = 3
 var _pressed_here := false
+var is_loading: bool = false
 
 @onready var capacity_label : Label3D = %CapacityLabel
 @onready var audio_stream_player: AudioStreamPlayer = %AudioStreamPlayer

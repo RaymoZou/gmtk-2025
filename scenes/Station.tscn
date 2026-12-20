@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://43qq4is5khe5"]
+[gd_scene format=3 uid="uid://43qq4is5khe5"]
 
 [ext_resource type="PackedScene" uid="uid://gw4dxcgbyns3" path="res://assets/station.glb" id="1_b2okk"]
 [ext_resource type="Script" uid="uid://dcq3wvntq7iex" path="res://scripts/station.gd" id="1_j74gr"]
@@ -8,23 +8,23 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_j74gr"]
 size = Vector3(20, 10, 10)
 
-[node name="Station" type="Area3D"]
+[node name="Station" type="Area3D" unique_id=1291067547]
 script = ExtResource("1_j74gr")
 passenger_scene = ExtResource("2_nwy1y")
 highlight_mat = ExtResource("3_47i8t")
 
-[node name="model" parent="." instance=ExtResource("1_b2okk")]
+[node name="model" parent="." unique_id=587271619 instance=ExtResource("1_b2okk")]
 
-[node name="Timer" type="Timer" parent="."]
+[node name="Timer" type="Timer" parent="." unique_id=1782955263]
 unique_name_in_owner = true
 
-[node name="CapacityLabel" type="Label3D" parent="."]
+[node name="CapacityLabel" type="Label3D" parent="." unique_id=1742685496]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
 pixel_size = 0.05
 billboard = 1
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2021437248]
 unique_name_in_owner = true
 shape = SubResource("BoxShape3D_j74gr")
 
