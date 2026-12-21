@@ -1,6 +1,8 @@
 # all inclusive script for managing ui - may break down into individual components later
 extends Control
 
+const UiText = preload("res://scripts/ui_text.gd")
+
 @onready var money_text : RichTextLabel = %MoneyLabel
 @onready var selectable_display : VBoxContainer = %SelectableDisplay # vbox
 @onready var satisfaction_label : RichTextLabel = %SatisfactionLabel
@@ -23,6 +25,14 @@ func create_ui_button(text: String, tooltip: String, pressed_func: Callable) -> 
 	button.pressed.connect(pressed_func)
 	return button
 
+# hit-test the camera uses so drags that start on the HUD never pan the map
+func is_point_over_hud(pos: Vector2) -> bool:
+	for node in [get_node("VBoxContainer"), get_node("GameOver")]:
+		var ctrl := node as Control
+		if ctrl.visible and ctrl.get_global_rect().has_point(pos):
+			return true
+	return false
+
 func clear_selectable_display():
 	for child in selectable_display.get_children():
 		child.queue_free()
@@ -43,7 +53,7 @@ func render_general_info():
 # call the render functions below when the state of the stations or buses change
 func render_station_info(station: Station):
 	clear_selectable_display()
-	var capacity_button = create_ui_button("capacity: %s" % station.capacity, "Current capacity is %d. Cost to increase capacity: $%d." % [station.capacity, Station.CAPACITY_COST], station.increase_capacity)
+	var capacity_button = create_ui_button(UiText.upgrade_button_text("capacity", station.capacity, Station.CAPACITY_COST), "Current capacity is %d. Cost to increase capacity: $%d." % [station.capacity, Station.CAPACITY_COST], station.increase_capacity)
 	capacity_button.disabled = GameManager.money < Station.CAPACITY_COST
 	selectable_display.add_child(capacity_button)
 
@@ -51,17 +61,17 @@ func render_bus_info(bus : Bus):
 	clear_selectable_display()
 	
 	# speed button
-	var speed_button = create_ui_button("speed: %s" % bus.speed, "Current speed is %d. Cost to increase speed: $%d." % [bus.speed, Bus.SPEED_COST], bus.increase_speed)
+	var speed_button = create_ui_button(UiText.upgrade_button_text("speed", bus.speed, Bus.SPEED_COST), "Current speed is %d. Cost to increase speed: $%d." % [bus.speed, Bus.SPEED_COST], bus.increase_speed)
 	speed_button.disabled = GameManager.money < Bus.SPEED_COST
 	selectable_display.add_child(speed_button)
 
 	# capacity button
-	var capacity_button = create_ui_button("capacity: %s" % bus.capacity, "Current capacity is %d. Cost to increase capacity: $%d." % [bus.capacity, Bus.CAPACITY_COST], bus.increase_capacity)
+	var capacity_button = create_ui_button(UiText.upgrade_button_text("capacity", bus.capacity, Bus.CAPACITY_COST), "Current capacity is %d. Cost to increase capacity: $%d." % [bus.capacity, Bus.CAPACITY_COST], bus.increase_capacity)
 	capacity_button.disabled = GameManager.money < Bus.CAPACITY_COST
 	selectable_display.add_child(capacity_button)
 
 	# loading time button
-	var loading_time_button = create_ui_button("loading time: %s" % bus.loading_time, "Current loading time is %d. Cost to decrease loading time: $%d." % [bus.loading_time, Bus.LOADING_TIME_COST], bus.decrease_loading_time)
+	var loading_time_button = create_ui_button(UiText.upgrade_button_text("loading time", bus.loading_time, Bus.LOADING_TIME_COST), "Current loading time is %d. Cost to decrease loading time: $%d." % [bus.loading_time, Bus.LOADING_TIME_COST], bus.decrease_loading_time)
 	loading_time_button.disabled = GameManager.money < Bus.LOADING_TIME_COST
 	selectable_display.add_child(loading_time_button)
 

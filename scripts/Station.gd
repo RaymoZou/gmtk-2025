@@ -11,6 +11,7 @@ const SPAWN_TIME: float = 2.0 # Time between passenger spawns
 var capacity: int
 var passengers: Array[Passenger]
 var spawn_point: Vector3
+var _pressed_here := false
 @onready var mesh : MeshInstance3D = $model/Cube
 @onready var capacity_label : Label3D = %CapacityLabel
 @export var highlight_mat : Resource
@@ -34,13 +35,17 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 
 func _on_input_event(_camera: Node, event: InputEvent, _event_position: Vector3, _normal: Vector3, _shape_idx: int):
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_pressed_here = true
+		elif _pressed_here:
+			_pressed_here = false
 			mesh.material_overlay = highlight_mat
 			SignalBus.selected.emit(self)
 
 func _on_mouse_exited():
 	capacity_label.visible = false
+	_pressed_here = false   # press abandoned by dragging off: won't select on release
 
 func _on_mouse_entered():
 	capacity_label.text = "%s: %d/%d" % [station_name, passengers.size(), capacity]

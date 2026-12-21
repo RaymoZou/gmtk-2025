@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://ifjer75hb6jp"]
+
+[ext_resource type="Script" uid="uid://bspx3ns511o4y" path="res://scripts/menu.gd" id="1_menu"]
+[ext_resource type="Theme" uid="uid://yckp6h4r23ek" path="res://default_ui.tres" id="2_theme"]
+
+[node name="Menu" type="Control" unique_id=1571396353]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_menu")
+
+[node name="VBox" type="VBoxContainer" parent="." unique_id=1829315351]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="VBox" unique_id=1850613287]
+layout_mode = 2
+text = "The Bus Loop"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="VBox" unique_id=1178176729]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Play"
+
+[node name="PrivacyButton" type="Button" parent="VBox" unique_id=1140352946]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Privacy Policy"
