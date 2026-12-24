@@ -71,14 +71,22 @@ func _on_area_entered(bus: Area3D) -> void:
 	bus.unload_passengers(self)
 	var available_space : int = bus.capacity - bus.passengers.size()
 	var passengers_to_load : int = min(available_space, passengers.size())
-	var speed_buffer = bus.speed
-	bus.is_loading = true
+	if passengers_to_load <= 0:
+		return
+
+	# Reserve seats from the shared queue before yielding to the bus's load timer.
+	var boarding: Array[Passenger] = []
 	for i in passengers_to_load:
 		var p : Passenger = passengers.pop_front()
 		p.board_bus()
-		remove_child(p)
-		for queue_index in passengers.size():
-			passengers[queue_index].position = _passenger_queue_position(queue_index)
+		p.reparent(bus, false)
+		p.hide()
+		boarding.append(p)
+	for queue_index in passengers.size():
+		passengers[queue_index].position = _passenger_queue_position(queue_index)
+
+	bus.is_loading = true
+	for p in boarding:
 		await bus.load_passenger(p)
 	bus.is_loading = false
 

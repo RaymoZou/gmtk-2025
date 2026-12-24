@@ -7,6 +7,9 @@ const UiText = preload("res://scripts/ui_text.gd")
 @onready var selectable_display : VBoxContainer = %SelectableDisplay # vbox
 @onready var satisfaction_label : RichTextLabel = %SatisfactionLabel
 @export var curr_selected : Node = null
+var _office_heading: Label
+var _office_button: Button
+var _office_status: Label
 
 func _ready() -> void:
 	GameManager.money_updated.connect(_on_money_updated)
@@ -35,20 +38,42 @@ func is_point_over_hud(pos: Vector2) -> bool:
 
 func clear_selectable_display():
 	for child in selectable_display.get_children():
+		selectable_display.remove_child(child)
 		child.queue_free()
 
 # NOTE: assumes only one track, need to edit this function in the feature once we need to support multiple tracks
 func render_general_info():
 	clear_selectable_display()
 	var label = RichTextLabel.new()
-	label.text = "Click on a Bus or Station to view information"
+	label.text = "Select a bus, station, or the Fleet Office"
 	label.fit_content = true
 	selectable_display.add_child(label)
 
-# func render_track_info(track : Track):
-# 	clear_selectable_display()
-# 	var add_bus_button = create_ui_button("Add Bus", "Spawn a new bus on the track", track.spawn_bus)
-# 	selectable_display.add_child(add_bus_button)
+func render_office_info(office: FleetOffice) -> void:
+	clear_selectable_display()
+	_office_heading = Label.new()
+	_office_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	selectable_display.add_child(_office_heading)
+	_office_button = create_ui_button("Buy Bus — $%d" % FleetOffice.BUS_COST,
+			"Put a new bus into service on the loop.", office.buy_bus)
+	selectable_display.add_child(_office_button)
+	_office_status = Label.new()
+	_office_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	selectable_display.add_child(_office_status)
+	_refresh_office_info(office)
+
+func _refresh_office_info(office: FleetOffice) -> void:
+	var count := office.track.bus_count()
+	_office_heading.text = "Fleet Office · %d %s in service" % [count, "bus" if count == 1 else "buses"]
+	var has_money := GameManager.money >= FleetOffice.BUS_COST
+	var has_room := has_money and office.track.find_bus_spawn_offset() >= 0.0
+	_office_button.disabled = not has_room
+	_office_status.text = "No room on the loop yet." if has_money and not has_room else ""
+	_office_status.visible = not _office_status.text.is_empty()
+
+func _process(_delta: float) -> void:
+	if curr_selected is FleetOffice and selectable_display.is_visible_in_tree():
+		_refresh_office_info(curr_selected)
 
 # call the render functions below when the state of the stations or buses change
 func render_station_info(station: Station):
@@ -80,6 +105,8 @@ func render_selected():
 		render_station_info(curr_selected as Station)
 	elif curr_selected is Bus:
 		render_bus_info(curr_selected as Bus)
+	elif curr_selected is FleetOffice:
+		render_office_info(curr_selected as FleetOffice)
 	else:
 		render_general_info()
 
@@ -94,7 +121,10 @@ func _on_passenger_dropped_off(_money : int, satisfaction: int):
 func _on_money_updated(amount : int):
 	# print("ui: updated money with %d" % amount)
 	money_text.text = "Money: [color=yellow]$%d[/color]" % amount
-	render_selected()
+	if curr_selected is FleetOffice:
+		_refresh_office_info(curr_selected)
+	else:
+		render_selected()
 
 func _on_satisfaction_updated(amount: int):
 	satisfaction_label.text = "Satisfaction level: %d" % amount

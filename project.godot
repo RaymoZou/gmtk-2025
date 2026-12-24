@@ -291,6 +291,7 @@ scroll_up={
 3d_physics/layer_1="Bus"
 3d_physics/layer_2="Station"
 3d_physics/layer_3="Passenger"
+3d_physics/layer_4="Fleet Office"
 
 [rendering]
 
