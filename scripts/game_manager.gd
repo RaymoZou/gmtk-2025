@@ -27,8 +27,8 @@ func _on_passenger_dropped_off(fare: int, satisfaction: int) -> void:
 	money_updated.emit(money)
 	satisfaction_updated.emit(satisfaction_rating)
 	
-	if satisfaction_rating >= SATISFACTION_LEVEL_GOAL:
-		game_over.emit()
+	# if satisfaction_rating >= SATISFACTION_LEVEL_GOAL:
+		# game_over.emit()
 		
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
