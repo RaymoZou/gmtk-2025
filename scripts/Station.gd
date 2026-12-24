@@ -77,8 +77,13 @@ func _on_area_entered(bus: Area3D) -> void:
 		var p : Passenger = passengers.pop_front()
 		p.board_bus()
 		remove_child(p)
+		for queue_index in passengers.size():
+			passengers[queue_index].position = _passenger_queue_position(queue_index)
 		await bus.load_passenger(p)
 	bus.is_loading = false
+
+func _passenger_queue_position(index: int) -> Vector3:
+	return spawn_point + index * Vector3(0, 0, 3)
 
 # spawns a passenger at station with random target station that is NOT itself
 # NOTE: there has to be at least 2 other stations in the main scene otherwise all_other_stations will be empty
@@ -92,6 +97,6 @@ func spawn_passengers():
 		var new_passenger: Passenger = passenger_scene.instantiate()
 		new_passenger.origin_station = self
 		new_passenger.target_station = all_other_stations.pick_random()
-		new_passenger.position = spawn_point + len(passengers) * Vector3(0, 0, 3)
+		new_passenger.position = _passenger_queue_position(passengers.size())
 		add_child(new_passenger)
 		passengers.append(new_passenger)
